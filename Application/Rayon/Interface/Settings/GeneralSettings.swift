@@ -30,6 +30,27 @@ struct AppearanceSettings: View {
     }
 }
 
+#if os(macOS)
+    struct MenuBarSettings: View {
+        @AppSetting(AppSettings.menuBarIcon, title: "Icon") private var icon
+        @AppSetting(AppSettings.menuBarShowsTraffic, title: "Show network traffic") private var showsTraffic
+
+        var body: some View {
+            Picker(selection: $icon) {
+                ForEach(MenuBarIcon.allCases, id: \.self) { Text($0.title).tag($0) }
+            } label: {
+                Text("Icon")
+                Text("The busier the server's CPU, the faster the cat runs and the fuller the bar.")
+            }
+            .pickerStyle(.segmented)
+            Toggle(isOn: $showsTraffic) {
+                Text("Show network traffic")
+                Text("The server's upload and download rates, beside the icon.")
+            }
+        }
+    }
+#endif
+
 struct SessionSettings: View {
     @AppSetting(AppSettings.showsSessionOnConnect, title: "Show a session when it connects") private var showsOnConnect
     @AppSetting(AppSettings.confirmsClosingSession, title: "Ask before closing a session") private var confirmsClose

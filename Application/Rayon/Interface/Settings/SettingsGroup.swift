@@ -116,6 +116,7 @@ struct SettingsSection: Identifiable {
 
 enum SettingsGroup: String, CaseIterable, Identifiable {
     case appearance
+    case menuBar
     case language
     case sessions
     case recent
@@ -135,7 +136,7 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
 
     var page: SettingsPage {
         switch self {
-        case .appearance, .language, .sessions, .recent, .sync, .data: .general
+        case .appearance, .menuBar, .language, .sessions, .recent, .sync, .data: .general
         case .ssh, .uuRemote, .monitor: .connection
         case .terminalClipboard: SettingsPage(id: "input") ?? .general
         case .about, .diagnostics, .acknowledgements: .about
@@ -145,6 +146,7 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .appearance: String(localized: "Appearance")
+        case .menuBar: String(localized: "Menu Bar")
         case .language: String(localized: "Language")
         case .sessions: String(localized: "Sessions")
         case .recent: String(localized: "Recent")
@@ -164,6 +166,7 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
     var keywords: String {
         switch self {
         case .appearance: "appearance dark light mode theme system effects animation background home glow gradient reduce motion"
+        case .menuBar: "menu bar icon status running cat cpu usage network traffic speed upload download"
         case .language: "language localization translation locale region restart english chinese japanese french spanish 简体中文 繁體中文 日本語 français español"
         case .sessions: "open sessions automatically ask before closing confirmation quit"
         case .recent: "recent servers history quick connect commands record remember"
@@ -189,12 +192,19 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
         return nil
     }
 
-    /// The iPhone and iPad keep the UU Remote account under More.
+    /// The iPhone and iPad keep the UU Remote account under More, and have no
+    /// menu bar.
     var isAvailable: Bool {
         #if os(macOS)
             true
         #else
-            self != .uuRemote
+            ![.uuRemote, .menuBar].contains(self)
+        #endif
+    }
+
+    @MainActor @ViewBuilder private var menuBarRows: some View {
+        #if os(macOS)
+            MenuBarSettings()
         #endif
     }
 
@@ -212,6 +222,7 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
     @MainActor @ViewBuilder var rows: some View {
         switch self {
         case .appearance: AppearanceSettings()
+        case .menuBar: menuBarRows
         case .language: LanguageSettings()
         case .sessions: SessionSettings()
         case .recent: RecentSettings()

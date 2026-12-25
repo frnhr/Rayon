@@ -70,7 +70,7 @@ struct LanguageSettings: View {
         @State private var restartsFor: String?
 
         var body: some View {
-            Picker(selection: Binding(get: { chosen }, set: choose)) {
+            Picker(selection: Binding(get: { chosen }, set: { choose($0) })) {
                 Text("System Default").tag(String?.none)
                 Divider()
                 ForEach(AppLanguage.all, id: \.code) { language in

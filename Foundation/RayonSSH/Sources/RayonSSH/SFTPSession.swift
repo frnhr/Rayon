@@ -362,7 +362,7 @@ public struct SFTPSession: Sendable {
                 while reads.isEmpty || requested == size || (requested < size && reads.count < requestsInFlight) {
                     let offset = requested
                     let length = offset < size ? Int(min(UInt64(chunkSize), size - offset)) : chunkSize
-                    reads.append((Task { try await read(file, from: offset, length: length) }, length))
+                    reads.append((Task { try await Self.read(file, from: offset, length: length) }, length))
                     requested += UInt64(length)
                 }
                 try Task.checkCancellation()
